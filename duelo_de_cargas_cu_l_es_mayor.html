@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Misión 2 / Actividad 1: Duelo de Cargas — ¿Cuál es mayor?</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #060918;
+      --panel-bg: rgba(13, 20, 44, 0.86);
+      --neon-cyan: #22d3ee;
+      --neon-blue: #3b82f6;
+      --neon-amber: #f59e0b;
+      --neon-crimson: #f43f5e;
+      --neon-emerald: #10b981;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-arcade {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    /* Animated cyber-grid and energy background */
+    .cyber-bg {
+      background-color: #060918;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(34, 211, 238, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 80% 25%, rgba(244, 63, 94, 0.13) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(245, 158, 11, 0.10) 0%, transparent 50%),
+        linear-gradient(to right, rgba(59, 130, 246, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(59, 130, 246, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    .glass-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Glowing integer cards */
+    .charge-card-negative {
+      background: linear-gradient(155deg, rgba(14, 116, 144, 0.35), rgba(15, 23, 42, 0.92));
+      border: 2px solid rgba(34, 211, 238, 0.75);
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.28), inset 0 0 24px rgba(34, 211, 238, 0.12);
+    }
+
+    .charge-card-positive {
+      background: linear-gradient(155deg, rgba(225, 29, 72, 0.30), rgba(15, 23, 42, 0.92));
+      border: 2px solid rgba(251, 113, 133, 0.8);
+      box-shadow: 0 0 28px rgba(244, 63, 94, 0.28), inset 0 0 24px rgba(244, 63, 94, 0.12);
+    }
+
+    .charge-card-zero {
+      background: linear-gradient(155deg, rgba(217, 119, 6, 0.30), rgba(15, 23, 42, 0.92));
+      border: 2px solid rgba(251, 191, 36, 0.8);
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.25), inset 0 0 24px rgba(245, 158, 11, 0.12);
+    }
+
+    /* Arcade sign buttons */
+    .arcade-btn {
+      transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .arcade-btn:hover:not(:disabled) {
+      transform: translateY(-4px) scale(1.02);
+      filter: brightness(1.12);
+    }
+
+    .arcade-btn:active:not(:disabled) {
+      transform: translateY(2px) scale(0.98);
+    }
+
+    .arcade-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-lt {
+      background: linear-gradient(180deg, #06b6d4 0%, #0369a1 100%);
+      border: 2px solid #67e8f9;
+      box-shadow: 0 6px 0 #083344, 0 0 24px rgba(34, 211, 238, 0.45);
+    }
+
+    .btn-eq {
+      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      border: 2px solid #fde68a;
+      box-shadow: 0 6px 0 #451a03, 0 0 24px rgba(245, 158, 11, 0.45);
+    }
+
+    .btn-gt {
+      background: linear-gradient(180deg, #f43f5e 0%, #be123c 100%);
+      border: 2px solid #fda4af;
+      box-shadow: 0 6px 0 #4c0519, 0 0 24px rgba(244, 63, 94, 0.45);
+    }
+
+    @keyframes pulseSpark {
+      0%, 100% { opacity: 0.65; transform: scaleX(1); }
+      50% { opacity: 1; transform: scaleX(1.04); }
+    }
+
+    .energy-arc {
+      animation: pulseSpark 1.8s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .pop-in {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="cyber-bg flex flex-col justify-between min-h-screen p-3 sm:p-5 md:p-6">
+
+  <!-- Main Centered Container -->
+  <div class="w-full max-w-5xl mx-auto flex-1 flex flex-col justify-center gap-4 sm:gap-5">
+
+    <!-- Top Mission Header & HUD -->
+    <header class="glass-panel rounded-2xl p-3.5 sm:p-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-3.5">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-bold tracking-wider uppercase bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 mb-1.5">
+            <span>⚡ Misión 2 · Actividad 1</span>
+          </div>
+          <h1 class="font-arcade text-lg sm:text-2xl md:text-3xl font-extrabold tracking-wide text-white">
+            Duelo de Cargas: <span class="text-cyan-400">¿Cuál es mayor?</span>
+          </h1>
+        </div>
+
+        <!-- HUD Counters: Score, Combo, Lives, Sound -->
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 sm:gap-3">
+          <!-- Score -->
+          <div class="bg-slate-900/90 border border-cyan-400/30 rounded-xl px-3 py-2 min-w-[96px]">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Puntaje</div>
+            <div id="scoreDisplay" class="font-arcade text-base sm:text-lg font-bold text-cyan-300">0</div>
+          </div>
+
+          <!-- Combo Multiplier Badge -->
+          <div id="comboBadge" class="bg-slate-900/90 border border-amber-400/40 rounded-xl px-3 py-2 min-w-[92px] transition-all">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Racha</div>
+            <div id="comboDisplay" class="font-arcade text-base sm:text-lg font-extrabold text-amber-400">x1</div>
+          </div>
+
+          <!-- Lives (3 Hearts) -->
+          <div class="bg-slate-900/90 border border-rose-500/30 rounded-xl px-3 py-2">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-0.5">Vidas</div>
+            <div id="livesDisplay" class="flex items-center gap-1 text-base sm:text-lg" aria-label="3 vidas">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Sound Toggle Button -->
+          <button
+            id="soundToggleBtn"
+            type="button"
+            class="bg-slate-900/90 hover:bg-slate-800 border border-slate-600/60 rounded-xl p-2.5 text-slate-200 transition cursor-pointer"
+            title="Activar o silenciar efectos de sonido"
+            aria-label="Activar o silenciar efectos de sonido"
+          >
+            <span id="soundIcon" class="text-lg">🔊</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div>
+        <div class="flex items-center justify-between text-xs sm:text-sm text-slate-300 mb-1.5 font-medium">
+          <span id="roundLabel">Ronda 1 de 5</span>
+          <span id="progressPercent" class="font-arcade text-xs text-cyan-300">0%</span>
+        </div>
+        <div class="w-full h-3 bg-slate-900/95 rounded-full overflow-hidden border border-slate-700/70 p-0.5">
+          <div
+            id="progressBar"
+            class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-rose-500 transition-all duration-500 ease-out"
+            style="width: 0%;"
+          ></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- GAMEPLAY SCREEN -->
+    <main id="gameScreen" class="glass-panel rounded-2xl p-4 sm:p-6 md:p-7 flex flex-col gap-5 sm:gap-6">
+      <!-- Prompt & Hint Button -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-700/60 pb-4">
+        <div>
+          <p class="text-xs uppercase tracking-widest text-amber-300 font-bold mb-1">Comparación de Números Enteros</p>
+          <h2 id="roundPrompt" class="text-base sm:text-xl font-bold text-white">
+            Elige el signo correcto para comparar ambas cargas:
+          </h2>
+        </div>
+
+        <button
+          id="hintToggleBtn"
+          type="button"
+          class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/50 transition cursor-pointer shadow-lg shadow-indigo-950/40"
+        >
+          <span>🧭</span>
+          <span id="hintBtnText">Pista / Recta Numérica</span>
+        </button>
+      </div>
+
+      <!-- Collapsible Number Line Hint Panel (-10 to +10) -->
+      <section id="numberLinePanel" class="hidden pop-in bg-slate-950/80 border border-indigo-400/40 rounded-2xl p-3.5 sm:p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="text-xs sm:text-sm font-semibold text-indigo-200">
+            📍 Recta Numérica (<span class="text-cyan-300">izquierda = menor</span> · <span class="text-amber-300">0 = equilibrio</span> · <span class="text-rose-300">derecha = mayor</span>)
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <span class="inline-flex items-center gap-1.5 text-cyan-300 font-semibold">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span> Tarjeta Izquierda
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-rose-300 font-semibold">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span> Tarjeta Derecha
+            </span>
+          </div>
+        </div>
+
+        <!-- Scrollable / Responsive Number Line from -10 to +10 -->
+        <div class="overflow-x-auto pb-2">
+          <div id="numberLineTrack" class="min-w-[680px] grid grid-cols-21 gap-1 items-center pt-6 pb-2 px-1 relative">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+        <p id="hintTipText" class="text-xs text-slate-300 mt-2 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2">
+          <!-- Dynamic tip per round -->
+        </p>
+      </section>
+
+      <!-- Two Glowing Integer Cards Side by Side -->
+      <section class="grid grid-cols-1 md:grid-cols-11 gap-4 items-center my-1">
+        <!-- Left Card -->
+        <div class="md:col-span-5 flex flex-col items-center">
+          <div id="cardLeft" class="w-full max-w-[270px] rounded-2xl p-5 sm:p-6 text-center transition-all duration-300">
+            <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider mb-3">
+              <span class="text-slate-300">Carga A</span>
+              <span id="badgeLeft" class="px-2 py-0.5 rounded-md text-[11px]"></span>
+            </div>
+            <div id="numLeft" class="font-arcade text-5xl sm:text-6xl md:text-7xl font-black tracking-tight my-2">-5</div>
+            <div id="descLeft" class="text-xs sm:text-sm text-slate-300 font-medium mt-2">5 unidades bajo cero</div>
+          </div>
+        </div>
+
+        <!-- Center Clash / Operator Slot -->
+        <div class="md:col-span-1 flex flex-col items-center justify-center py-1">
+          <div class="hidden md:flex flex-col items-center gap-2">
+            <div class="w-12 h-0.5 bg-gradient-to-r from-cyan-400 to-rose-400 energy-arc"></div>
+            <div id="centerSignSlot" class="w-12 h-12 rounded-xl bg-slate-900 border-2 border-slate-600 flex items-center justify-center font-arcade text-2xl font-extrabold text-amber-300 shadow-inner">
+              ?
+            </div>
+            <div class="w-12 h-0.5 bg-gradient-to-r from-cyan-400 to-rose-400 energy-arc"></div>
+          </div>
+          <div class="flex md:hidden items-center gap-2">
+            <span class="text-xs font-arcade uppercase tracking-widest text-slate-400">VS</span>
+            <span id="centerSignSlotMobile" class="w-9 h-9 rounded-lg bg-slate-900 border border-slate-600 flex items-center justify-center font-arcade text-lg font-bold text-amber-300">?</span>
+          </div>
+        </div>
+
+        <!-- Right Card -->
+        <div class="md:col-span-5 flex flex-col items-center">
+          <div id="cardRight" class="w-full max-w-[270px] rounded-2xl p-5 sm:p-6 text-center transition-all duration-300">
+            <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider mb-3">
+              <span class="text-slate-300">Carga B</span>
+              <span id="badgeRight" class="px-2 py-0.5 rounded-md text-[11px]"></span>
+            </div>
+            <div id="numRight" class="font-arcade text-5xl sm:text-6xl md:text-7xl font-black tracking-tight my-2">+3</div>
+            <div id="descRight" class="text-xs sm:text-sm text-slate-300 font-medium mt-2">3 unidades sobre cero</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Three Large Arcade Sign Buttons (<, =, >) -->
+      <section aria-label="Botones de comparación">
+        <div class="grid grid-cols-3 gap-3 sm:gap-5 max-w-2xl mx-auto">
+          <button
+            type="button"
+            data-sign="<"
+            class="sign-btn arcade-btn btn-lt rounded-2xl py-4 sm:py-5 px-2 flex flex-col items-center justify-center cursor-pointer"
+          >
+            <span class="font-arcade text-3xl sm:text-5xl font-black text-white leading-none">&lt;</span>
+            <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-cyan-100 mt-1.5">Menor que</span>
+          </button>
+
+          <button
+            type="button"
+            data-sign="="
+            class="sign-btn arcade-btn btn-eq rounded-2xl py-4 sm:py-5 px-2 flex flex-col items-center justify-center cursor-pointer"
+          >
+            <span class="font-arcade text-3xl sm:text-5xl font-black text-white leading-none">=</span>
+            <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-100 mt-1.5">Igual que</span>
+          </button>
+
+          <button
+            type="button"
+            data-sign=">"
+            class="sign-btn arcade-btn btn-gt rounded-2xl py-4 sm:py-5 px-2 flex flex-col items-center justify-center cursor-pointer"
+          >
+            <span class="font-arcade text-3xl sm:text-5xl font-black text-white leading-none">&gt;</span>
+            <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-rose-100 mt-1.5">Mayor que</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Instant Feedback Banner / Panel -->
+      <section id="feedbackBanner" class="hidden pop-in rounded-2xl p-4 sm:p-5 border" role="status" aria-live="polite">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span id="feedbackIcon" class="text-xl">⚡</span>
+              <h3 id="feedbackTitle" class="font-arcade text-base sm:text-lg font-extrabold"></h3>
+              <span id="feedbackPoints" class="text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
+            </div>
+            <p id="feedbackExplanation" class="text-sm sm:text-base text-slate-100 leading-relaxed"></p>
+          </div>
+
+          <button
+            id="nextRoundBtn"
+            type="button"
+            class="self-end sm:self-center shrink-0 px-5 py-3 rounded-xl font-arcade text-xs sm:text-sm font-bold uppercase tracking-wider bg-white text-slate-950 hover:bg-cyan-200 transition cursor-pointer shadow-lg"
+          >
+            Siguiente →
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- FINAL SUMMARY SCREEN (Hidden until end of game) -->
+    <section id="summaryScreen" class="hidden pop-in glass-panel rounded-2xl p-5 sm:p-8 text-center space-y-6">
+      <div class="space-y-2">
+        <div id="summaryBadge" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
+          Misión 2 · Actividad 1 Completada
+        </div>
+        <h2 id="summaryTitle" class="font-arcade text-2xl sm:text-4xl font-black text-white">
+          ¡Duelo de Cargas Finalizado!
+        </h2>
+        <p id="summarySubtitle" class="text-slate-300 max-w-xl mx-auto text-sm sm:text-base"></p>
+      </div>
+
+      <!-- Final Metrics Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-3xl mx-auto">
+        <div class="bg-slate-900/90 border border-cyan-400/30 rounded-2xl p-4">
+          <div class="text-xs text-slate-400 uppercase font-semibold">Puntaje Final</div>
+          <div id="finalScore" class="font-arcade text-2xl sm:text-3xl font-black text-cyan-300 mt-1">0</div>
+        </div>
+        <div class="bg-slate-900/90 border border-emerald-400/30 rounded-2xl p-4">
+          <div class="text-xs text-slate-400 uppercase font-semibold">Aciertos</div>
+          <div id="finalCorrect" class="font-arcade text-2xl sm:text-3xl font-black text-emerald-400 mt-1">0/5</div>
+        </div>
+        <div class="bg-slate-900/90 border border-amber-400/30 rounded-2xl p-4">
+          <div class="text-xs text-slate-400 uppercase font-semibold">Mejor Racha</div>
+          <div id="finalMaxCombo" class="font-arcade text-2xl sm:text-3xl font-black text-amber-400 mt-1">x1</div>
+        </div>
+        <div class="bg-slate-900/90 border border-rose-400/30 rounded-2xl p-4">
+          <div class="text-xs text-slate-400 uppercase font-semibold">Vidas Restantes</div>
+          <div id="finalLives" class="font-arcade text-2xl sm:text-3xl font-black text-rose-400 mt-1">3</div>
+        </div>
+      </div>
+
+      <!-- Round-by-Round Review -->
+      <div class="max-w-3xl mx-auto text-left bg-slate-950/70 border border-slate-800 rounded-2xl p-4 sm:p-5">
+        <h3 class="font-arcade text-xs sm:text-sm uppercase tracking-wider text-slate-300 mb-3">
+          Resumen de las 5 Comparaciones
+        </h3>
+        <ul id="reviewList" class="space-y-2.5 text-xs sm:text-sm">
+          <!-- Populated via JS -->
+        </ul>
+      </div>
+
+      <!-- Replay Action -->
+      <div>
+        <button
+          id="replayBtn"
+          type="button"
+          class="arcade-btn btn-lt px-7 py-4 rounded-2xl font-arcade text-sm sm:text-base font-extrabold uppercase tracking-wider text-white inline-flex items-center gap-2.5 cursor-pointer"
+        >
+          <span>🔄</span>
+          <span>Jugar de Nuevo</span>
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Subtle Footer -->
+  <footer class="w-full max-w-5xl mx-auto text-center text-xs text-slate-400 pt-4">
+    Misión 2: Explorando las cargas positivas y negativas · Comparación de números enteros
+  </footer>
+
+  <script>
+    /**
+     * Exact 5 rounds from Activity 1 of Mission 2:
+     * 1. -5 vs +3  -> -5 < +3
+     * 2. -8 vs -2  -> -8 < -2
+     * 3. +7 vs +7  -> +7 = +7
+     * 4. -3 vs 0   -> -3 < 0
+     * 5. +9 vs -4  -> +9 > -4
+     */
+    const ROUNDS = [
+      {
+        id: 1,
+        left: -5,
+        right: 3,
+        leftLabel: "-5",
+        rightLabel: "+3",
+        leftDesc: "Carga negativa (-5)",
+        rightDesc: "Carga positiva (+3)",
+        correctSign: "<",
+        hint: "Cualquier número negativo está a la izquierda del cero y siempre es menor que un número positivo.",
+        explanation: "¡Bien hecho! -5 es menor que +3 (-5 < +3) porque todo número negativo queda a la izquierda en la recta numérica y es menor que cualquier positivo."
+      },
+      {
+        id: 2,
+        left: -8,
+        right: -2,
+        leftLabel: "-8",
+        rightLabel: "-2",
+        leftDesc: "8 unidades bajo cero",
+        rightDesc: "2 unidades bajo cero",
+        correctSign: "<",
+        hint: "Entre dos números negativos, es mayor el que está más cerca del 0 (más a la derecha). ¡No te confundas con el 8!",
+        explanation: "¡Excelente! -8 es menor que -2 (-8 < -2). Aunque 8 tenga mayor valor absoluto, -2 está más cerca del 0 y más a la derecha en la recta numérica, por lo que -2 es mayor."
+      },
+      {
+        id: 3,
+        left: 7,
+        right: 7,
+        leftLabel: "+7",
+        rightLabel: "+7",
+        leftDesc: "Carga positiva (+7)",
+        rightDesc: "Carga positiva (+7)",
+        correctSign: "=",
+        hint: "Observa el signo y el valor de ambas cargas: ocupan exactamente el mismo lugar en la recta numérica.",
+        explanation: "¡Correcto! +7 es igual que +7 (+7 = +7) porque tienen el mismo signo y el mismo valor, ocupando la misma posición."
+      },
+      {
+        id: 4,
+        left: -3,
+        right: 0,
+        leftLabel: "-3",
+        rightLabel: "0",
+        leftDesc: "3 unidades bajo cero",
+        rightDesc: "Punto de equilibrio (0)",
+        correctSign: "<",
+        hint: "El 0 es el punto de equilibrio y se encuentra a la derecha de todos los números negativos.",
+        explanation: "¡Muy bien! -3 es menor que 0 (-3 < 0) porque -3 está a la izquierda del cero (3 pasos bajo cero) y el cero es mayor que cualquier número negativo."
+      },
+      {
+        id: 5,
+        left: 9,
+        right: -4,
+        leftLabel: "+9",
+        rightLabel: "-4",
+        leftDesc: "Carga positiva (+9)",
+        rightDesc: "Carga negativa (-4)",
+        correctSign: ">",
+        hint: "Un número positivo siempre está a la derecha de un número negativo en la recta numérica.",
+        explanation: "¡Genial! +9 es mayor que -4 (+9 > -4) porque un número positivo siempre es mayor que cualquier número negativo."
+      }
+    ];
+
+    const MAX_LIVES = 3;
+    const BASE_POINTS = 100;
+
+    // Game State
+    let currentRoundIndex = 0;
+    let score = 0;
+    let lives = MAX_LIVES;
+    let combo = 1;
+    let maxCombo = 1;
+    let soundEnabled = true;
+    let answeredCurrent = false;
+    let history = [];
+
+    // Web Audio API synthesizer for clean arcade sound effects (no external audio files)
+    let audioCtx = null;
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "correct") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.start(now);
+          osc.stop(now + 0.33);
+        } else if (type === "wrong") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.25);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.29);
+        } else if (type === "click") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(440, now);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === "win") {
+          osc.type = "triangle";
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+          });
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now);
+          osc.stop(now + 0.56);
+        }
+      } catch (err) {
+        // Ignore audio errors on restricted devices
+      }
+    }
+
+    // DOM Elements
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const comboDisplay = document.getElementById("comboDisplay");
+    const comboBadge = document.getElementById("comboBadge");
+    const livesDisplay = document.getElementById("livesDisplay");
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+    const soundIcon = document.getElementById("soundIcon");
+    const roundLabel = document.getElementById("roundLabel");
+    const progressPercent = document.getElementById("progressPercent");
+    const progressBar = document.getElementById("progressBar");
+
+    const gameScreen = document.getElementById("gameScreen");
+    const summaryScreen = document.getElementById("summaryScreen");
+
+    const hintToggleBtn = document.getElementById("hintToggleBtn");
+    const hintBtnText = document.getElementById("hintBtnText");
+    const numberLinePanel = document.getElementById("numberLinePanel");
+    const numberLineTrack = document.getElementById("numberLineTrack");
+    const hintTipText = document.getElementById("hintTipText");
+
+    const cardLeft = document.getElementById("cardLeft");
+    const cardRight = document.getElementById("cardRight");
+    const badgeLeft = document.getElementById("badgeLeft");
+    const badgeRight = document.getElementById("badgeRight");
+    const numLeft = document.getElementById("numLeft");
+    const numRight = document.getElementById("numRight");
+    const descLeft = document.getElementById("descLeft");
+    const descRight = document.getElementById("descRight");
+    const centerSignSlot = document.getElementById("centerSignSlot");
+    const centerSignSlotMobile = document.getElementById("centerSignSlotMobile");
+
+    const signButtons = document.querySelectorAll(".sign-btn");
+    const feedbackBanner = document.getElementById("feedbackBanner");
+    const feedbackIcon = document.getElementById("feedbackIcon");
+    const feedbackTitle = document.getElementById("feedbackTitle");
+    const feedbackPoints = document.getElementById("feedbackPoints");
+    const feedbackExplanation = document.getElementById("feedbackExplanation");
+    const nextRoundBtn = document.getElementById("nextRoundBtn");
+
+    // Helper: Style integer card by sign (-, 0, +)
+    function applyCardStyle(cardEl, badgeEl, value) {
+      cardEl.classList.remove("charge-card-negative", "charge-card-positive", "charge-card-zero");
+      badgeEl.className = "px-2 py-0.5 rounded-md text-[11px] font-bold";
+
+      if (value < 0) {
+        cardEl.classList.add("charge-card-negative");
+        badgeEl.classList.add("bg-cyan-500/20", "text-cyan-200", "border", "border-cyan-400/40");
+        badgeEl.textContent = "NEGATIVO (-)";
+      } else if (value > 0) {
+        cardEl.classList.add("charge-card-positive");
+        badgeEl.classList.add("bg-rose-500/20", "text-rose-200", "border", "border-rose-400/40");
+        badgeEl.textContent = "POSITIVO (+)";
+      } else {
+        cardEl.classList.add("charge-card-zero");
+        badgeEl.classList.add("bg-amber-500/20", "text-amber-200", "border", "border-amber-400/40");
+        badgeEl.textContent = "NEUTRO (0)";
+      }
+    }
+
+    // Render HUD counters
+    function renderHUD() {
+      scoreDisplay.textContent = score.toLocaleString("es-ES");
+      comboDisplay.textContent = `x${combo}`;
+
+      if (combo >= 3) {
+        comboBadge.classList.add("border-amber-300", "shadow-md", "shadow-amber-500/25");
+      } else {
+        comboBadge.classList.remove("border-amber-300", "shadow-md", "shadow-amber-500/25");
+      }
+
+      livesDisplay.innerHTML = "";
+      for (let i = 0; i < MAX_LIVES; i++) {
+        const heart = document.createElement("span");
+        heart.textContent = i < lives ? "❤️" : "🖤";
+        heart.className = i < lives ? "drop-shadow" : "opacity-55";
+        livesDisplay.appendChild(heart);
+      }
+
+      const completed = answeredCurrent ? currentRoundIndex + 1 : currentRoundIndex;
+      const pct = Math.round((completed / ROUNDS.length) * 100);
+      progressBar.style.width = `${pct}%`;
+      progressPercent.textContent = `${pct}%`;
+      roundLabel.textContent = `Ronda ${Math.min(currentRoundIndex + 1, ROUNDS.length)} de ${ROUNDS.length}`;
+    }
+
+    // Render visual number line from -10 to +10
+    function renderNumberLine(round) {
+      numberLineTrack.style.gridTemplateColumns = "repeat(21, minmax(0, 1fr))";
+      numberLineTrack.innerHTML = "";
+
+      // Horizontal connecting line
+      const line = document.createElement("div");
+      line.className = "absolute left-3 right-3 top-[46px] h-1 bg-slate-700 rounded-full z-0";
+      numberLineTrack.appendChild(line);
+
+      for (let n = -10; n <= 10; n++) {
+        const isLeft = n === round.left;
+        const isRight = n === round.right;
+        const isZero = n === 0;
+
+        const cell = document.createElement("div");
+        cell.className = "relative z-10 flex flex-col items-center";
+
+        // Marker badge above point if highlighted
+        const marker = document.createElement("div");
+        marker.className = "h-5 flex items-center justify-center text-[10px] font-extrabold mb-0.5";
+        if (isLeft && isRight) {
+          marker.innerHTML = `<span class="px-1 rounded bg-amber-400 text-slate-950">A &amp; B</span>`;
+        } else if (isLeft) {
+          marker.innerHTML = `<span class="px-1 rounded bg-cyan-400 text-slate-950">A</span>`;
+        } else if (isRight) {
+          marker.innerHTML = `<span class="px-1 rounded bg-rose-400 text-slate-950">B</span>`;
+        }
+
+        // Tick / Dot
+        const dot = document.createElement("div");
+        let dotClasses = "w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center transition ";
+        if (isLeft && isRight) {
+          dotClasses += "w-5 h-5 bg-amber-400 border-white shadow-lg shadow-amber-400/60";
+        } else if (isLeft) {
+          dotClasses += "w-5 h-5 bg-cyan-400 border-white shadow-lg shadow-cyan-400/60";
+        } else if (isRight) {
+          dotClasses += "w-5 h-5 bg-rose-400 border-white shadow-lg shadow-rose-400/60";
+        } else if (isZero) {
+          dotClasses += "bg-amber-300/40 border-amber-300";
+        } else if (n < 0) {
+          dotClasses += "bg-slate-800 border-cyan-500/40";
+        } else {
+          dotClasses += "bg-slate-800 border-rose-500/40";
+        }
+        dot.className = dotClasses;
+
+        // Number label below
+        const label = document.createElement("span");
+        let labelClasses = "text-[10px] sm:text-[11px] mt-1 font-bold ";
+        if (isLeft) {
+          labelClasses += "text-cyan-300 font-extrabold";
+        } else if (isRight) {
+          labelClasses += "text-rose-300 font-extrabold";
+        } else if (isZero) {
+          labelClasses += "text-amber-300";
+        } else {
+          labelClasses += "text-slate-400";
+        }
+        label.className = labelClasses;
+        label.textContent = n > 0 ? `+${n}` : `${n}`;
+
+        cell.appendChild(marker);
+        cell.appendChild(dot);
+        cell.appendChild(label);
+        numberLineTrack.appendChild(cell);
+      }
+
+      hintTipText.textContent = `💡 Pista: ${round.hint}`;
+    }
+
+    // Load a round
+    function loadRound(index) {
+      const round = ROUNDS[index];
+      answeredCurrent = false;
+
+      numLeft.textContent = round.leftLabel;
+      numRight.textContent = round.rightLabel;
+      descLeft.textContent = round.leftDesc;
+      descRight.textContent = round.rightDesc;
+
+      applyCardStyle(cardLeft, badgeLeft, round.left);
+      applyCardStyle(cardRight, badgeRight, round.right);
+
+      centerSignSlot.textContent = "?";
+      centerSignSlot.className = "w-12 h-12 rounded-xl bg-slate-900 border-2 border-slate-600 flex items-center justify-center font-arcade text-2xl font-extrabold text-amber-300 shadow-inner";
+      centerSignSlotMobile.textContent = "?";
+
+      signButtons.forEach((btn) => {
+        btn.disabled = false;
+        btn.classList.remove("ring-4", "ring-emerald-400", "ring-rose-500");
+      });
+
+      feedbackBanner.classList.add("hidden");
+      renderNumberLine(round);
+      renderHUD();
+    }
+
+    // Handle player choice (<, =, >)
+    function handleSignChoice(chosenSign) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+
+      const round = ROUNDS[currentRoundIndex];
+      const isCorrect = chosenSign === round.correctSign;
+
+      signButtons.forEach((btn) => {
+        btn.disabled = true;
+        if (btn.dataset.sign === round.correctSign) {
+          btn.classList.add("ring-4", "ring-emerald-400");
+        } else if (btn.dataset.sign === chosenSign && !isCorrect) {
+          btn.classList.add("ring-4", "ring-rose-500");
+        }
+      });
+
+      centerSignSlot.textContent = round.correctSign;
+      centerSignSlotMobile.textContent = round.correctSign;
+
+      feedbackBanner.classList.remove("hidden");
+      feedbackBanner.classList.remove(
+        "bg-emerald-950/75", "border-emerald-400/60",
+        "bg-rose-950/75", "border-rose-500/60"
+      );
+
+      let earned = 0;
+
+      if (isCorrect) {
+        playTone("correct");
+        earned = BASE_POINTS * combo;
+        score += earned;
+        combo += 1;
+        if (combo > maxCombo) maxCombo = combo;
+
+        centerSignSlot.className = "w-12 h-12 rounded-xl bg-emerald-500/25 border-2 border-emerald-400 flex items-center justify-center font-arcade text-2xl font-extrabold text-emerald-300 shadow-lg shadow-emerald-500/30";
+        feedbackBanner.classList.add("bg-emerald-950/75", "border-emerald-400/60");
+        feedbackIcon.textContent = "⚡";
+        feedbackTitle.textContent = "¡Carga Equilibrada!";
+        feedbackTitle.className = "font-arcade text-base sm:text-lg font-extrabold text-emerald-300";
+        feedbackPoints.textContent = `+${earned} pts`;
+        feedbackPoints.className = "text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/40";
+      } else {
+        playTone("wrong");
+        lives = Math.max(0, lives - 1);
+        combo = 1;
+
+        centerSignSlot.className = "w-12 h-12 rounded-xl bg-rose-500/25 border-2 border-rose-400 flex items-center justify-center font-arcade text-2xl font-extrabold text-rose-300 shadow-lg shadow-rose-500/30";
+        feedbackBanner.classList.add("bg-rose-950/75", "border-rose-500/60");
+        feedbackIcon.textContent = "⚠️";
+        feedbackTitle.textContent = `Revisa la comparación (${round.leftLabel} ${round.correctSign} ${round.rightLabel})`;
+        feedbackTitle.className = "font-arcade text-base sm:text-lg font-extrabold text-rose-300";
+        feedbackPoints.textContent = "-1 vida · Racha reiniciada";
+        feedbackPoints.className = "text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-rose-400/20 text-rose-200 border border-rose-400/40";
+      }
+
+      feedbackExplanation.textContent = round.explanation;
+      nextRoundBtn.textContent = currentRoundIndex === ROUNDS.length - 1 ? "Ver Resultados →" : "Siguiente →";
+
+      history.push({
+        roundNum: round.id,
+        leftLabel: round.leftLabel,
+        rightLabel: round.rightLabel,
+        correctSign: round.correctSign,
+        chosenSign,
+        isCorrect,
+        earned
+      });
+
+      renderHUD();
+    }
+
+    // Show Final Summary Screen
+    function showSummary() {
+      playTone("win");
+      gameScreen.classList.add("hidden");
+      summaryScreen.classList.remove("hidden");
+
+      progressBar.style.width = "100%";
+      progressPercent.textContent = "100%";
+
+      const correctCount = history.filter((h) => h.isCorrect).length;
+      document.getElementById("finalScore").textContent = score.toLocaleString("es-ES");
+      document.getElementById("finalCorrect").textContent = `${correctCount}/${ROUNDS.length}`;
+      document.getElementById("finalMaxCombo").textContent = `x${maxCombo}`;
+      document.getElementById("finalLives").textContent = `${lives}`;
+
+      const summaryTitle = document.getElementById("summaryTitle");
+      const summarySubtitle = document.getElementById("summarySubtitle");
+      const summaryBadge = document.getElementById("summaryBadge");
+
+      if (correctCount === ROUNDS.length && lives > 0) {
+        summaryBadge.textContent = "🏆 Dominio Total de Cargas";
+        summaryTitle.textContent = "¡Maestría en Comparación de Enteros!";
+        summarySubtitle.textContent = "Resolviste las 5 comparaciones con precisión, comprendiendo cómo se ubican los números positivos, negativos y el cero.";
+      } else if (correctCount >= 3) {
+        summaryBadge.textContent = "⚡ Buen Desempeño";
+        summaryTitle.textContent = "¡Gran Trabajo en el Duelo de Cargas!";
+        summarySubtitle.textContent = "Completaste la actividad. Revisa los casos donde el signo negativo cambia el orden en la recta numérica.";
+      } else {
+        summaryBadge.textContent = "🧭 Sigue Practicando";
+        summaryTitle.textContent = "¡Buen Intento! La Recta Numérica es tu Aliada";
+        summarySubtitle.textContent = "Recuerda: los números a la derecha siempre son mayores, incluso entre negativos (-2 es mayor que -8).";
+      }
+
+      const reviewList = document.getElementById("reviewList");
+      reviewList.innerHTML = "";
+      history.forEach((item) => {
+        const li = document.createElement("li");
+        li.className = `flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl border ${
+          item.isCorrect
+            ? "bg-emerald-950/35 border-emerald-500/30 text-slate-100"
+            : "bg-rose-950/35 border-rose-500/30 text-slate-200"
+        }`;
+
+        li.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="text-base">${item.isCorrect ? "✅" : "❌"}</span>
+            <span class="font-arcade font-bold text-cyan-200">Ronda ${item.roundNum}:</span>
+            <span class="font-bold">${item.leftLabel} <span class="text-amber-300 font-arcade">${item.correctSign}</span> ${item.rightLabel}</span>
+          </div>
+          <div class="text-xs font-semibold ${item.isCorrect ? "text-emerald-300" : "text-rose-300"}">
+            ${item.isCorrect ? `Tu elección: ${item.chosenSign} (+${item.earned} pts)` : `Elegiste: ${item.chosenSign} · Correcto: ${item.correctSign}`}
+          </div>
+        `;
+        reviewList.appendChild(li);
+      });
+    }
+
+    // Reset Game
+    function resetGame() {
+      playTone("click");
+      currentRoundIndex = 0;
+      score = 0;
+      lives = MAX_LIVES;
+      combo = 1;
+      maxCombo = 1;
+      answeredCurrent = false;
+      history = [];
+
+      summaryScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      loadRound(0);
+    }
+
+    // Event Listeners
+    signButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        handleSignChoice(btn.dataset.sign);
+      });
+    });
+
+    nextRoundBtn.addEventListener("click", () => {
+      playTone("click");
+      if (currentRoundIndex < ROUNDS.length - 1) {
+        currentRoundIndex += 1;
+        loadRound(currentRoundIndex);
+      } else {
+        showSummary();
+      }
+    });
+
+    hintToggleBtn.addEventListener("click", () => {
+      playTone("click");
+      const isHidden = numberLinePanel.classList.contains("hidden");
+      if (isHidden) {
+        numberLinePanel.classList.remove("hidden");
+        hintBtnText.textContent = "Ocultar Recta Numérica";
+      } else {
+        numberLinePanel.classList.add("hidden");
+        hintBtnText.textContent = "Pista / Recta Numérica";
+      }
+    });
+
+    soundToggleBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundIcon.textContent = soundEnabled ? "🔊" : "🔇";
+      if (soundEnabled) playTone("click");
+    });
+
+    replayBtn.addEventListener("click", resetGame);
+
+    // Initialize first round
+    loadRound(0);
+  </script>
+</body>
+</html>
